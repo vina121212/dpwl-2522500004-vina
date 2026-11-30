@@ -148,7 +148,6 @@ value="<?= htmlspecialchars($admin_dipilih['username'] ?? '', ENT_QUOTES, 'UTF-8
 <?= $isEdit ? 'readonly' : '' ?>
 required>
 </div>
-</div>
 <div class="form-group">
 <label for="password">
 Password<?= $isEdit ? ' (opsional)' : '' ?>

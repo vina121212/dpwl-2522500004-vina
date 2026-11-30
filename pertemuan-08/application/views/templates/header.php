@@ -188,22 +188,14 @@ aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
 <!-- The user image in the navbar-->
 <img src="<?= base_url('dist/img/avatar.png') ?>" class="user-image" alt="User Image">
 <!-- hidden-xs hides the username on small devices so only the image appears. -->
-<span class="hidden-xs"><strong><?= htmlspecialchars(
-$username,
-ENT_QUOTES,
-'UTF-8'
-) ?></strong></span>
+<span class="hidden-xs">Silvia</span>
 </a>
 <ul class="dropdown-menu">
 <!-- The user image in the menu -->
 <li class="user-header">
 <img src="<?= base_url('dist/img/avatar.png') ?>" class="user-image" alt="User Image">
 <p>
-<strong><?= htmlspecialchars(
-$username,
-ENT_QUOTES,
-'UTF-8'
-) ?></strong>- Web Developer
+Silvia
 <small>Member since Okt. 2026</small>
 </p>
 </li>
