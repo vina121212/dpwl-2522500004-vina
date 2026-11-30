@@ -2,7 +2,11 @@
 
 class Auth extends Controller
 {
+<<<<<<< HEAD
     // --- METHOD LOGIN ---
+=======
+    // --- METHOD LOGIN ADMIN ---
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function login(): void
     {
         $method = $_SERVER['REQUEST_METHOD'];
@@ -45,7 +49,11 @@ class Auth extends Controller
         $model = new Admin_model();
         $admin = $model->findByUsername($username);
 
+<<<<<<< HEAD
         // Verifikasi akun, status, dan password (menggunakan teks biasa)
+=======
+        // Verifikasi akun, status, dan password
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (
             !$admin ||
             $admin['status_akun'] !== 'aktif' ||
@@ -67,7 +75,11 @@ class Auth extends Controller
         exit;
     }
 
+<<<<<<< HEAD
     // --- METHOD LOGOUT ---
+=======
+    // --- METHOD LOGOUT ADMIN ---
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function logout(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -98,7 +110,11 @@ class Auth extends Controller
         exit;
     }
 
+<<<<<<< HEAD
     // P6: register penyewa
+=======
+    // --- METHOD REGISTER ---
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function register(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -116,6 +132,7 @@ class Auth extends Controller
             exit('Method Not Allowed');
         }
 
+<<<<<<< HEAD
         $userPlg = trim($_POST['user_plg'] ?? '');
         $password = $_POST['sandi'] ?? '';
         $confirmPassword = $_POST['konfirmasi_sandi'] ?? '';
@@ -129,6 +146,21 @@ class Auth extends Controller
             'nik' => $nik,
             'nm_lngkp' => $nama,
             'no_hp' => $noHp,
+=======
+        $userPlg         = trim($_POST['user_plg'] ?? '');
+        $password        = $_POST['sandi'] ?? '';
+        $confirmPassword = $_POST['konfirmasi_sandi'] ?? '';
+        $nik             = trim($_POST['nik'] ?? '');
+        $nama            = trim($_POST['nm_lngkp'] ?? '');
+        $noHp            = trim($_POST['no_hp'] ?? '');
+        $alamat          = trim($_POST['almt_lngkp'] ?? '');
+
+        $old = [
+            'user_plg'   => $userPlg,
+            'nik'        => $nik,
+            'nm_lngkp'   => $nama,
+            'no_hp'      => $noHp,
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             'almt_lngkp' => $alamat
         ];
 
@@ -157,7 +189,11 @@ class Auth extends Controller
         if ($error !== null) {
             $this->view('auth/register', [
                 'error' => $error,
+<<<<<<< HEAD
                 'old' => $old
+=======
+                'old'   => $old
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             ]);
             return;
         }
@@ -170,7 +206,11 @@ class Auth extends Controller
             if ($model->findByUserPlg($userPlg) !== null) {
                 $this->view('auth/register', [
                     'error' => 'Username sudah digunakan.',
+<<<<<<< HEAD
                     'old' => $old
+=======
+                    'old'   => $old
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
                 ]);
                 return;
             }
@@ -181,11 +221,19 @@ class Auth extends Controller
             }
 
             $created = $model->create([
+<<<<<<< HEAD
                 'user_plg' => $userPlg,
                 'sandi' => $hash,
                 'nik' => $nik,
                 'nm_lngkp' => $nama,
                 'no_hp' => $noHp,
+=======
+                'user_plg'   => $userPlg,
+                'sandi'      => $hash,
+                'nik'        => $nik,
+                'nm_lngkp'   => $nama,
+                'no_hp'      => $noHp,
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
                 'almt_lngkp' => $alamat
             ]);
 
@@ -200,12 +248,20 @@ class Auth extends Controller
             error_log('Registrasi penyewa gagal: ' . $e->getMessage());
             $this->view('auth/register', [
                 'error' => 'Registrasi belum berhasil diproses. Periksa data dan coba kembali.',
+<<<<<<< HEAD
                 'old' => $old
+=======
+                'old'   => $old
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             ]);
         }
     }
 
+<<<<<<< HEAD
     // P6: login penyewa
+=======
+    // --- METHOD LOGIN PENYEWA ---
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function loginPenyewa(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -219,12 +275,19 @@ class Auth extends Controller
             exit('Method Not Allowed');
         }
 
+<<<<<<< HEAD
         $userPlg = trim($_POST['user_plg'] ?? '');
         $password = $_POST['sandi'] ?? '';
 
         if (
             !preg_match('/\A[A-Za-z0-9._-]{1,15}\z/', $userPlg)
         ) {
+=======
+        $userPlg  = trim($_POST['user_plg'] ?? '');
+        $password = $_POST['sandi'] ?? '';
+
+        if (!preg_match('/\A[A-Za-z0-9._-]{1,15}\z/', $userPlg)) {
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $this->view('auth/login_penyewa', [
                 'error' => 'Username atau password tidak sesuai.'
             ]);
@@ -241,7 +304,11 @@ class Auth extends Controller
         require_once APPPATH . 'models/Penyewa_model.php';
 
         try {
+<<<<<<< HEAD
             $model = new Penyewa_model();
+=======
+            $model   = new Penyewa_model();
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $penyewa = $model->findForLogin($userPlg);
 
             if (
@@ -255,24 +322,36 @@ class Auth extends Controller
             }
 
             session_regenerate_id(true);
+<<<<<<< HEAD
 
             $_SESSION['penyewa_user_plg'] = $penyewa['user_plg'];
 
             $_SESSION['flash_penyewa_nav'] =
                 'Login berhasil. Selamat datang, ' . $penyewa['nm_lngkp'] . '!';
+=======
+            $_SESSION['penyewa_user_plg']  = $penyewa['user_plg'];
+            $_SESSION['flash_penyewa_nav'] = 'Login berhasil. Selamat datang, ' . $penyewa['nm_lngkp'] . '!';
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 
             header('Location: ' . site_url('katalog'));
             exit;
         } catch (Throwable $e) {
             error_log('Login penyewa gagal: ' . $e->getMessage());
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $this->view('auth/login_penyewa', [
                 'error' => 'Login belum dapat diproses. Silakan coba kembali.'
             ]);
         }
     }
 
+<<<<<<< HEAD
     // P6: logout penyewa
+=======
+    // --- METHOD LOGOUT PENYEWA ---
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function logoutPenyewa(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -282,13 +361,22 @@ class Auth extends Controller
         }
 
         unset($_SESSION['penyewa_user_plg']);
+<<<<<<< HEAD
 
         session_regenerate_id(true);
 
         $_SESSION['flash_penyewa_nav'] =
             'Anda telah logout dari akun penyewa.';
+=======
+        session_regenerate_id(true);
+        $_SESSION['flash_penyewa_nav'] = 'Anda telah logout dari akun penyewa.';
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 
         header('Location: ' . site_url('katalog'));
         exit;
     }
+<<<<<<< HEAD
 }
+=======
+} // <--- Penutup class Auth yang benar (ada di paling bawah)
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207

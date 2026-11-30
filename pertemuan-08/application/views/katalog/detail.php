@@ -123,7 +123,11 @@ Number(item.dataset.index) === indeksAktif
 );
 item.classList.toggle(
 'border-success',
+<<<<<<< HEAD
 Number(item.dataset.index)=== indeksAktif
+=======
+Number(item.dataset.index) === indeksAktif
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 );
 });
 }
@@ -282,4 +286,8 @@ Tambah ke Keranjang
 </div>
 </section>
 <!-- Close Content -->
+<<<<<<< HEAD
 <?php require APPPATH . 'views/katalog/footer.php'; ?>
+=======
+<?php require APPPATH . 'views/katalog/footer.php'; ?>
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207

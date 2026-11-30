@@ -13,21 +13,38 @@ $adminlte_url = base_url('../template/AdminLTE-2.4.18/');
 name="viewport">
 <link rel="stylesheet"
 href="<?= htmlspecialchars(
+<<<<<<< HEAD
 $adminlte_url . 'bower_components/bootstrap/dist/css/bootstrap.min.css',
 ENT_QUOTES,
 'UTF-8'
+=======
+
+$adminlte_url . 'bower_components/bootstrap/dist/css/bootstrap.min.css',
+ENT_QUOTES,'UTF-8'
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 ) ?>">
 <!-- Font Awesome -->
 <link rel="stylesheet"
 href="<?= htmlspecialchars(
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 $adminlte_url . 'bower_components/font-awesome/css/font-awesome.min.css',
 ENT_QUOTES,
 'UTF-8'
 ) ?>">
+<<<<<<< HEAD
 
 <!-- Ionicons -->
 <link rel="stylesheet"
 href="<?= htmlspecialchars(
+=======
+<!-- Ionicons -->
+<link rel="stylesheet"
+href="<?= htmlspecialchars(
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 $adminlte_url . 'bower_components/Ionicons/css/ionicons.min.css',
 ENT_QUOTES,
 'UTF-8'
@@ -35,19 +52,46 @@ ENT_QUOTES,
 <!-- Theme style -->
 <link rel="stylesheet"
 href="<?= htmlspecialchars(
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 $adminlte_url . 'dist/css/AdminLTE.min.css',
 ENT_QUOTES,
 'UTF-8'
 ) ?>">
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <!-- AdminLTE Skins. We have chosen the skin-blue for this starter
 page. However, you can choose any other skin. Make sure you
 apply the skin class to the body tag so the changes take effect. -->
 <link rel="stylesheet"
 href="<?= htmlspecialchars(
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 $adminlte_url . 'dist/css/skins/skin-blue.min.css',
 ENT_QUOTES,
 'UTF-8'
 ) ?>">
+<<<<<<< HEAD
+=======
+
+<!-- BARU - DataTables mengikuti template datatableswithfullfeatures.html. -->
+<link rel="stylesheet"
+href="<?= htmlspecialchars(
+
+$adminlte_url . 'bower_components/datatables.net-
+bs/css/dataTables.bootstrap.min.css',
+
+ENT_QUOTES,
+'UTF-8'
+) ?>">
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
 <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
 <!--[if lt IE 9]>
@@ -56,8 +100,13 @@ ENT_QUOTES,
 <![endif]-->
 <!-- Google Font -->
 <link rel="stylesheet"
+<<<<<<< HEAD
 href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400itali
 c,600italic">
+=======
+href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600it
+alic">
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 </head>
 <body class="hold-transition skin-blue sidebar-mini">
 <div class="wrapper">
@@ -65,8 +114,12 @@ c,600italic">
 <header class="main-header">
 <!-- Logo -->
 <a href="<?= htmlspecialchars(
+<<<<<<< HEAD
 site_url('admin'),
 ENT_QUOTES,
+=======
+site_url('admin'),ENT_QUOTES,
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 'UTF-8'
 ) ?>" class=" logo">
 <!-- mini logo for sidebar mini 50x50 pixels -->
@@ -87,7 +140,11 @@ ENT_QUOTES,
 <li class="dropdown messages-menu">
 <!-- Menu toggle button -->
 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
+<<<<<<< HEAD
     <i class="fa fa-envelope-o"></i>
+=======
+<i class="fa fa-envelope-o"></i>
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <span class="label label-success">4</span>
 </a>
 <ul class="dropdown-menu">
@@ -99,7 +156,13 @@ ENT_QUOTES,
 <a href="#">
 <div class="pull-left">
 <!-- User Image -->
+<<<<<<< HEAD
 <img src="dist/img/user2-160x160.jpg" class="img-circle" alt="User Image">
+=======
+<img src="<?= $adminlte_url . 'dist/img/user2-
+
+160x160.jpg' ?>" class="img-circle" alt="User Image">
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 </div>
 <!-- Message title and timestamp -->
 <h4>
@@ -132,7 +195,15 @@ Support Team
 <ul class="menu">
 <li><!-- start notification -->
 <a href="#">
+<<<<<<< HEAD
 <i class="fa fa-users text-aqua"></i> 5 new members joined today
+=======
+
+<i class="fa fa-users text-aqua"></i> 5 new members
+
+joined today
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 </a>
 </li>
 <!-- end notification -->
@@ -156,18 +227,36 @@ Support Team
 <li><!-- Task item -->
 <a href="#">
 <!-- Task title and progress text -->
+<<<<<<< HEAD
  <h3>
+=======
+<h3>
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 Design some buttons
 <small class="pull-right">20%</small>
 </h3>
 <!-- The progress bar -->
 <div class="progress xs">
+<<<<<<< HEAD
 <!-- Change the css width attribute to simulate progress -->
 <div class="progress-bar progress-bar-aqua" style="width: 20%"
 
 role="progressbar"
 
 aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
+=======
+<!-- Change the css width attribute to simulate
+
+progress -->
+
+<div class="progress-bar progress-bar-aqua"
+
+style="width: 20%" role="progressbar"
+
+aria-valuenow="20" aria-valuemin="0" aria-
+valuemax="100">
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <span class="sr-only">20% Complete</span>
 </div>
 </div>
@@ -186,17 +275,44 @@ aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
 <!-- Menu Toggle Button -->
 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
 <!-- The user image in the navbar-->
+<<<<<<< HEAD
 <img src="<?= base_url('dist/img/avatar.png') ?>" class="user-image" alt="User Image">
 <!-- hidden-xs hides the username on small devices so only the image appears. -->
 <span class="hidden-xs">Silvia</span>
+=======
+<img src="<?= $adminlte_url . 'dist/img/user2-160x160.jpg' ?>"
+
+class="user-image" alt="User Image">
+
+<!-- hidden-xs hides the username on small devices so only the image
+
+appears. -->
+
+<span class="hidden-xs"><?= htmlspecialchars($username, ENT_QUOTES,
+
+'UTF-8') ?></span>
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 </a>
 <ul class="dropdown-menu">
 <!-- The user image in the menu -->
 <li class="user-header">
+<<<<<<< HEAD
 <img src="<?= base_url('dist/img/avatar.png') ?>" class="user-image" alt="User Image">
 <p>
 Silvia
 <small>Member since Okt. 2026</small>
+=======
+<img src="<?= $adminlte_url . 'dist/img/user2-160x160.jpg' ?>"
+
+class="img-circle" alt="User Image">
+<p>
+    <?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?> - Web
+
+Developer
+
+<small>Member since Nov. 2012</small>
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 </p>
 </li>
 <!-- Menu Body -->
@@ -227,7 +343,11 @@ Silvia
 </li>
 <!-- Control Sidebar Toggle Button -->
 <li>
+<<<<<<< HEAD
     <a href="#" data-toggle="control-sidebar"><i class="fa fa-gears"></i></a>
+=======
+<a href="#" data-toggle="control-sidebar"><i class="fa fa-gears"></i></a>
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 </li>
 </ul>
 </div>

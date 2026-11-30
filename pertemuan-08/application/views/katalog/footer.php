@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 <!-- Start Footer -->
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <footer class="bg-dark" id="tempaltemo_footer">
 <div class="container">
 <div class="row">
@@ -42,7 +45,10 @@
 </ul>
 </div>
 </div>
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <div class="row text-light mb-4">
 <div class="col-12 mb-3">
 <div class="w-100 my-3 border-top border-light"></div>
@@ -101,7 +107,10 @@ target="_blank">TemplateMo</a>
 </div>
 </footer>
 <!-- End Footer -->
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <!-- Start Script -->
 
 <script src="<?= htmlspecialchars(base_url('assets/zay/'), ENT_QUOTES, 'UTF-8') ?>/js/jquery-

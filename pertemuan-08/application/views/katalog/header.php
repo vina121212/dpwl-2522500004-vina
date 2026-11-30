@@ -9,8 +9,12 @@
 8') ?>/img/apple-icon.png">
 
 <link rel="shortcut icon" type="image/x-icon" href="<?= htmlspecialchars(base_url('assets/zay/'),
+<<<<<<< HEAD
 ENT_QUOTES, 'UTF-8') ?>/img/favicon.ico">
 <link rel="stylesheet" href="<?= htmlspecialchars(base_url('assets/zay/'), ENT_QUOTES, 'UTF-8')
+=======
+ENT_QUOTES, 'UTF-8') ?>/img/favicon.ico"><link rel="stylesheet" href="<?= htmlspecialchars(base_url('assets/zay/'), ENT_QUOTES, 'UTF-8')
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 ?>/css/bootstrap.min.css">
 <link rel="stylesheet" href="<?= htmlspecialchars(base_url('assets/zay/'), ENT_QUOTES, 'UTF-8')
 ?>/css/templatemo.css">

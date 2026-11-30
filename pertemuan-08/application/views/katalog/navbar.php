@@ -5,11 +5,19 @@ unset($_SESSION['flash_penyewa_nav']);
 $e = static function ($value): string {
 return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 // P7: menghitung jumlah mobil di keranjang penyewa
 $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
 // P7: menampilkan flash message untuk katalog
 $flashKatalog = $_SESSION['flash_transaksi'] ?? null;
+<<<<<<< HEAD
 unset($_SESSION['flash_transaksi']);
+=======
+unset($_SESSION['flash_transaksi']);    
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 ?>
 <!-- Start Top Nav -->
 <nav class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="templatemo_nav_top">
@@ -40,8 +48,11 @@ linkedin fa-sm fa-fw"></i></a>
 </div>
 </div>
 </nav>
+<<<<<<< HEAD
 <!-- Close Top Nav -->
 <!-- Header -->
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <nav class="navbar navbar-expand-lg navbar-light shadow">
 <div class="container d-flex justify-content-between align-items-center">
 <a
@@ -117,7 +128,11 @@ target="#templatemo_search">
 <i class="fa fa-fw fa-search text-dark mr-2"></i>
 </a>
 <?php if ($isPenyewaLogin): ?>
+<<<<<<< HEAD
     <a class="nav-icon position-relative text-decoration-none" href="<?=
+=======
+<a class="nav-icon position-relative text-decoration-none" href="<?=
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 $e(site_url('transaksi/keranjang')) ?>" aria-label="Keranjang, <?= $jumlahKeranjang ?> kendaraan">
 
 <i class="fa fa-fw fa-cart-arrow-down text-dark mr-1"></i>

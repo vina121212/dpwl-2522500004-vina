@@ -1,9 +1,18 @@
 RewriteEngine On
 RewriteBase /dpwl-2522500004/
 
+<<<<<<< HEAD
+=======
+# Jangan meneruskan berkas atau direktori fisik ke Router.
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
+<<<<<<< HEAD
 # B = escape backreference agar spasi tetap aman di query string
 RewriteRule ^(.*)$ index.php?route=$1 [QSA,L,B]
+=======
+# Teruskan URL aplikasi ke front controller.
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207

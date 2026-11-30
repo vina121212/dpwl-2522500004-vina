@@ -1,4 +1,8 @@
 <?php
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 class Transaksi_model
 {
     private mysqli $db;
@@ -261,6 +265,28 @@ class Transaksi_model
         );
     }
 
+<<<<<<< HEAD
+=======
+    private function validasiWaktuMulai(
+        string $tglMulai,
+        string $wktAmbil
+    ): void {
+        $zonaWaktu = new DateTimeZone('Asia/Jakarta');
+        $sekarangMinimum = (new DateTimeImmutable('now', $zonaWaktu))
+            ->modify('+2 hours');
+        $waktuMulai = DateTimeImmutable::createFromFormat(
+            '!Y-m-d H:i:s',
+            $tglMulai . ' ' . $this->normalisasiWaktu($wktAmbil),
+            $zonaWaktu
+        );
+        if ($waktuMulai === false || $waktuMulai < $sekarangMinimum) {
+            throw new InvalidArgumentException(
+                'Waktu pengambilan harus minimal dua jam dari sekarang (Asia/Jakarta).'
+            );
+        }
+    }
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function tambahKeKeranjang(
         string $userPlg,
         string $noPlat
@@ -326,12 +352,21 @@ class Transaksi_model
                 $namaKunci = $dataKode['nama_kunci'];
                 $stmt = $this->db->prepare(
                     "INSERT INTO t_sewa (
+<<<<<<< HEAD
                         kode_sewa,
                         tgl_mulai,
                         tgl_selesai,
                         wkt_ambil,
                         status_sewa,
                         user_plg
+=======
+                    kode_sewa,
+                    tgl_mulai,
+                    tgl_selesai,
+                    wkt_ambil,
+                    status_sewa,
+                    user_plg
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
                     ) VALUES (?, ?, ?, ?, 'keranjang', ?)"
                 );
                 if (!$stmt) {
@@ -355,7 +390,10 @@ class Transaksi_model
                 }
                 $stmt->close();
             }
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             // Cegah kendaraan yang sama dimasukkan dua kali ke keranjang aktif.
             $stmt = $this->db->prepare(
                 "SELECT 1
@@ -388,10 +426,17 @@ class Transaksi_model
             $hari = $this->hitungHariSewa($tglMulai, $tglSelesai);
             $stmt = $this->db->prepare(
                 "INSERT INTO t_pilih (
+<<<<<<< HEAD
                     kode_sewa,
                     no_plat,
                     hrg_sewa,
                     n_hari
+=======
+                kode_sewa,
+                no_plat,
+                hrg_sewa,
+                n_hari
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
                 ) VALUES (?, ?, ?, ?)"
             );
             if (!$stmt) {
@@ -442,6 +487,7 @@ class Transaksi_model
         }
     }
 
+<<<<<<< HEAD
     private function validasiWaktuMulai(
         string $tglMulai,
         string $wktAmbil
@@ -459,6 +505,109 @@ class Transaksi_model
                 'Waktu pengambilan harus minimal dua jam dari sekarang (Asia/Jakarta).'
             );
         }
+=======
+    public function getKodeKeranjangAktif(string $userPlg): ?string
+    {
+        $userPlg = trim($userPlg);
+        if ($userPlg === '') {
+            return null;
+        }
+        $stmt = $this->db->prepare(
+            "SELECT kode_sewa
+            FROM t_sewa
+            WHERE user_plg = ?
+            AND status_sewa = 'keranjang'
+            ORDER BY kode_sewa ASC
+            LIMIT 1"
+        );
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Pencarian kode keranjang aktif gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param('s', $userPlg);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Pencarian kode keranjang aktif gagal dijalankan.'
+            );
+        }
+        $hasil = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        return $hasil === null ? null : (string) $hasil['kode_sewa'];
+    }
+
+    public function getKeranjang(
+        string $kodeSewa,
+        string $userPlg
+    ): ?array {
+        $stmt = $this->db->prepare(
+            "SELECT
+            kode_sewa,
+            tgl_mulai,
+            tgl_selesai,
+            wkt_ambil,
+            status_sewa,
+            user_plg
+            FROM t_sewa
+            WHERE kode_sewa = ?
+            AND user_plg = ?
+            AND status_sewa = 'keranjang'
+            LIMIT 1"
+        );
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Pengambilan header keranjang gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param('ss', $kodeSewa, $userPlg);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Pengambilan header keranjang gagal dijalankan.'
+            );
+        }
+        $header = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if ($header === null) {
+            return null;
+        }
+        $stmt = $this->db->prepare(
+            "SELECT
+            p.kode_sewa,
+            p.no_plat,
+            p.hrg_sewa,
+            p.n_hari,
+            m.nm_mobil,
+            m.ft_depan,
+            m.status_unit
+            FROM t_pilih p
+            INNER JOIN t_mobil m ON m.no_plat = p.no_plat
+            WHERE p.kode_sewa = ?
+            ORDER BY m.nm_mobil ASC"
+        );
+        if (!$stmt) {
+            throw new RuntimeException(
+                'Pengambilan detail keranjang gagal disiapkan.'
+            );
+        }
+        $stmt->bind_param('s', $kodeSewa);
+        if (!$stmt->execute()) {
+            $stmt->close();
+            throw new RuntimeException(
+                'Pengambilan detail keranjang gagal dijalankan.'
+            );
+        }
+        $detail = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        $header['detail'] = $detail;
+        $header['total'] = 0;
+        foreach ($detail as $item) {
+            $header['total'] += (int) $item['hrg_sewa'] * (int) $item['n_hari'];
+        }
+        return $header;
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     }
 
     public function perbaruiPeriodeKeranjang(
@@ -553,12 +702,17 @@ class Transaksi_model
             $stmt->close();
             $this->db->commit();
             return true;
+<<<<<<< HEAD
         } catch (\Throwable $e) {
+=======
+        } catch (Throwable $e) {
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $this->db->rollback();
             throw $e;
         }
     }
 
+<<<<<<< HEAD
     public function getKeranjang(
         string $kodeSewa,
         string $userPlg
@@ -630,6 +784,8 @@ class Transaksi_model
         return $header;
     }
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function hapusDariKeranjang(
         string $kodeSewa,
         string $userPlg,
@@ -667,6 +823,7 @@ class Transaksi_model
     ): bool {
         $this->db->begin_transaction();
         try {
+<<<<<<< HEAD
             // Baca awal header tanpa mengunci baris.
             $stmt = $this->db->prepare(
                 "SELECT
@@ -675,6 +832,15 @@ class Transaksi_model
                     tgl_selesai,
                     wkt_ambil,
                     status_sewa
+=======
+            $stmt = $this->db->prepare(
+                "SELECT
+                kode_sewa,
+                tgl_mulai,
+                tgl_selesai,
+                wkt_ambil,
+                status_sewa
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
                 FROM t_sewa
                 WHERE kode_sewa = ?
                 AND user_plg = ?
@@ -708,7 +874,10 @@ class Transaksi_model
             );
             $this->normalisasiWaktu($headerAwal['wkt_ambil']);
 
+<<<<<<< HEAD
             // Ambil daftar kendaraan dan urutkan sebelum menguncinya.
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $stmt = $this->db->prepare(
                 "SELECT no_plat
                 FROM t_pilih
@@ -743,6 +912,7 @@ class Transaksi_model
                 }
             }
 
+<<<<<<< HEAD
             // Setelah kendaraan terkunci, kunci ulang header.
             $stmt = $this->db->prepare(
                 "SELECT
@@ -751,6 +921,15 @@ class Transaksi_model
                     tgl_selesai,
                     wkt_ambil,
                     status_sewa
+=======
+            $stmt = $this->db->prepare(
+                "SELECT
+                kode_sewa,
+                tgl_mulai,
+                tgl_selesai,
+                wkt_ambil,
+                status_sewa
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
                 FROM t_sewa
                 WHERE kode_sewa = ?
                 AND user_plg = ?
@@ -783,6 +962,7 @@ class Transaksi_model
                 );
             }
 
+<<<<<<< HEAD
             // Baca ulang detail setelah header dikunci.
             $stmt = $this->db->prepare(
                 "SELECT
@@ -790,6 +970,14 @@ class Transaksi_model
                     p.hrg_sewa,
                     p.n_hari,
                     m.status_unit
+=======
+            $stmt = $this->db->prepare(
+                "SELECT
+                p.no_plat,
+                p.hrg_sewa,
+                p.n_hari,
+                m.status_unit
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
                 FROM t_pilih p
                 INNER JOIN t_mobil m ON m.no_plat = p.no_plat
                 WHERE p.kode_sewa = ?
@@ -815,6 +1003,10 @@ class Transaksi_model
                     'Keranjang kosong dan tidak dapat di-checkout.'
                 );
             }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $platAwal = array_column($daftarAwal, 'no_plat');
             $platAkhir = array_column($detail, 'no_plat');
             if ($platAwal !== $platAkhir) {
@@ -835,7 +1027,10 @@ class Transaksi_model
                 }
             }
 
+<<<<<<< HEAD
             // Buat record pembayaran DP dalam transaksi database yang sama.
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $hasilTanggal = $this->db->query(
                 "SELECT DATE_FORMAT(NOW(), '%Y%m%d') AS tanggal_kode,
                 NOW() AS waktu_konfirmasi"
@@ -855,7 +1050,10 @@ class Transaksi_model
                 );
             }
 
+<<<<<<< HEAD
             // Pastikan transaksi ini belum memiliki record DP.
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $stmt = $this->db->prepare(
                 "SELECT kode_bayar
                 FROM t_bayar
@@ -877,7 +1075,10 @@ class Transaksi_model
                 throw new RuntimeException('Record pembayaran DP untuk transaksi ini sudah tersedia.');
             }
 
+<<<<<<< HEAD
             // Ambil nomor terakhir pada tanggal server database.
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $polaKodeBayar = 'PAY/' . $tanggalKode . '/%';
             $stmt = $this->db->prepare(
                 "SELECT kode_bayar
@@ -910,9 +1111,13 @@ class Transaksi_model
             foreach ($detail as $item) {
                 $totalSewa += (int) $item['hrg_sewa'] * (int) $item['n_hari'];
             }
+<<<<<<< HEAD
 
             // PERBAIKAN: Hitung nominal DP (30%)
             $nominalDp = (int) round(($totalSewa * 30) / 100);
+=======
+            $nominalDp = (int) round($totalSewa * 30 / 100);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             if ($nominalDp <= 0) {
                 throw new RuntimeException('Nominal pembayaran DP harus lebih besar dari nol.');
             }
@@ -959,11 +1164,16 @@ class Transaksi_model
             }
             $this->db->commit();
             return true;
+<<<<<<< HEAD
         } catch (\Throwable $e) {
+=======
+        } catch (Throwable $e) {
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $this->db->rollback();
             throw $e;
         }
     }
+<<<<<<< HEAD
 
     public function getKodeKeranjangAktif(string $userPlg): ?string
     {
@@ -997,4 +1207,6 @@ class Transaksi_model
             ? null
             : (string) $hasil['kode_sewa'];
     }
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 }

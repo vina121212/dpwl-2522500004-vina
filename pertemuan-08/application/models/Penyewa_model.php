@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 <?php
 
 class Penyewa_model
@@ -11,30 +14,42 @@ class Penyewa_model
         $this->db = $db;
     }
 
+<<<<<<< HEAD
     // Memeriksa username penyewa
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function findByUserPlg(string $userPlg): ?array
     {
         $sql = "SELECT user_plg
                 FROM t_penyewa
                 WHERE user_plg = ?
                 LIMIT 1";
+<<<<<<< HEAD
 
         $stmt = $this->db->prepare($sql);
 
+=======
+        $stmt = $this->db->prepare($sql);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt) {
             throw new RuntimeException(
                 'Pemeriksaan username penyewa gagal disiapkan.'
             );
         }
+<<<<<<< HEAD
 
         $stmt->bind_param('s', $userPlg);
 
+=======
+        $stmt->bind_param('s', $userPlg);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt->execute()) {
             $stmt->close();
             throw new RuntimeException(
                 'Pemeriksaan username penyewa gagal dijalankan.'
             );
         }
+<<<<<<< HEAD
 
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();
@@ -44,6 +59,14 @@ class Penyewa_model
     }
 
     // Registrasi penyewa
+=======
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $stmt->close();
+        return $row ?: null;
+    }
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function create(array $data): bool
     {
         $sql = "INSERT INTO t_penyewa (
@@ -56,15 +79,22 @@ class Penyewa_model
                     ft_ktp,
                     ft_sim_a
                 ) VALUES (?, ?, ?, ?, ?, ?, NULL, NULL)";
+<<<<<<< HEAD
 
         $stmt = $this->db->prepare($sql);
 
+=======
+        $stmt = $this->db->prepare($sql);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt) {
             throw new RuntimeException(
                 'Query registrasi penyewa gagal disiapkan.'
             );
         }
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         $stmt->bind_param(
             'ssssss',
             $data['user_plg'],
@@ -74,6 +104,7 @@ class Penyewa_model
             $data['no_hp'],
             $data['almt_lngkp']
         );
+<<<<<<< HEAD
 
         $success = $stmt->execute();
         $stmt->close();
@@ -82,34 +113,56 @@ class Penyewa_model
     }
 
     // P6: mencari akun untuk login
+=======
+        $success = $stmt->execute();
+        $stmt->close();
+        return $success;
+    }
+
+    // P6: untuk login penyewa
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function findForLogin(string $userPlg): ?array
     {
         $sql = "SELECT user_plg, sandi, nm_lngkp
                 FROM t_penyewa
                 WHERE user_plg = ?
                 LIMIT 1";
+<<<<<<< HEAD
 
         $stmt = $this->db->prepare($sql);
 
+=======
+        $stmt = $this->db->prepare($sql);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt) {
             throw new RuntimeException(
                 'Query pencarian akun penyewa gagal disiapkan.'
             );
         }
+<<<<<<< HEAD
 
         $stmt->bind_param('s', $userPlg);
 
+=======
+        $stmt->bind_param('s', $userPlg);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt->execute()) {
             $stmt->close();
             throw new RuntimeException(
                 'Pencarian akun penyewa gagal dijalankan.'
             );
         }
+<<<<<<< HEAD
 
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();
         $stmt->close();
 
+=======
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $stmt->close();
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         return $row ?: null;
     }
 
@@ -127,28 +180,42 @@ class Penyewa_model
                 FROM t_penyewa
                 WHERE user_plg = ?
                 LIMIT 1";
+<<<<<<< HEAD
 
         $stmt = $this->db->prepare($sql);
 
+=======
+        $stmt = $this->db->prepare($sql);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt) {
             throw new RuntimeException(
                 'Query profil penyewa gagal disiapkan.'
             );
         }
+<<<<<<< HEAD
 
         $stmt->bind_param('s', $userPlg);
 
+=======
+        $stmt->bind_param('s', $userPlg);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt->execute()) {
             $stmt->close();
             throw new RuntimeException(
                 'Pengambilan profil penyewa gagal dijalankan.'
             );
         }
+<<<<<<< HEAD
 
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();
         $stmt->close();
 
+=======
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $stmt->close();
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         return $row ?: null;
     }
 
@@ -161,33 +228,51 @@ class Penyewa_model
                 FROM t_penyewa
                 WHERE user_plg = ?
                 LIMIT 1";
+<<<<<<< HEAD
 
         $stmt = $this->db->prepare($sql);
 
+=======
+        $stmt = $this->db->prepare($sql);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt) {
             throw new RuntimeException(
                 'Query verifikasi password gagal disiapkan.'
             );
         }
+<<<<<<< HEAD
 
         $stmt->bind_param('s', $userPlg);
 
+=======
+        $stmt->bind_param('s', $userPlg);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if (!$stmt->execute()) {
             $stmt->close();
             throw new RuntimeException(
                 'Verifikasi password gagal dijalankan.'
             );
         }
+<<<<<<< HEAD
 
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();
         $stmt->close();
 
+=======
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $stmt->close();
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         return $row !== null
             && password_verify($passwordSaatIni, $row['sandi']);
     }
 
+<<<<<<< HEAD
     // P6: memperbarui data profil dan foto
+=======
+    // P6: update profil penyewa
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
     public function updateProfil(
         string $userPlg,
         string $nik,
@@ -198,7 +283,10 @@ class Penyewa_model
         ?string $ftSimA,
         ?string $passwordHash = null
     ): bool {
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         if ($passwordHash !== null) {
             $sql = "UPDATE t_penyewa
                     SET nik = ?,
@@ -209,15 +297,22 @@ class Penyewa_model
                         ft_sim_a = ?,
                         sandi = ?
                     WHERE user_plg = ?";
+<<<<<<< HEAD
 
             $stmt = $this->db->prepare($sql);
 
+=======
+            $stmt = $this->db->prepare($sql);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             if (!$stmt) {
                 throw new RuntimeException(
                     'Query update profil dan password gagal disiapkan.'
                 );
             }
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $stmt->bind_param(
                 'ssssssss',
                 $nik,
@@ -229,7 +324,10 @@ class Penyewa_model
                 $passwordHash,
                 $userPlg
             );
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
         } else {
             $sql = "UPDATE t_penyewa
                     SET nik = ?,
@@ -239,15 +337,22 @@ class Penyewa_model
                         ft_ktp = ?,
                         ft_sim_a = ?
                     WHERE user_plg = ?";
+<<<<<<< HEAD
 
             $stmt = $this->db->prepare($sql);
 
+=======
+            $stmt = $this->db->prepare($sql);
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             if (!$stmt) {
                 throw new RuntimeException(
                     'Query update profil gagal disiapkan.'
                 );
             }
+<<<<<<< HEAD
 
+=======
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
             $stmt->bind_param(
                 'sssssss',
                 $nik,
@@ -259,6 +364,7 @@ class Penyewa_model
                 $userPlg
             );
         }
+<<<<<<< HEAD
 
         $success = $stmt->execute();
         $stmt->close();
@@ -384,3 +490,10 @@ public function updateByAdmin(
     return $success;
 }
 }
+=======
+        $success = $stmt->execute();
+        $stmt->close();
+        return $success;
+    }
+} // <--- Penutup class Penyewa_model yang benar
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207

@@ -28,8 +28,12 @@ $this->view('admin/madmin_view', [
 ]);
 }
 public function tambah(): void
+<<<<<<< HEAD
 {
     require_admin_login();
+=======
+{require_admin_login();
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 //GET hanya menampilkan form; POST baru menjalankan proses CREATE.
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 $this->renderMadmin('tambah', [
@@ -147,6 +151,10 @@ header('Location: ' . site_url('admin/madmin'));
 exit;
 }
 //Controller meminta Model menjalankan DELETE.
+<<<<<<< HEAD
+=======
+
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
 if (!$this->model->delete($username)) {
 set_flash_message('danger', 'Data admin gagal dihapus.');
 header('Location: ' . site_url('admin/madmin'));
@@ -199,5 +207,9 @@ return 'Status akun tidak valid.';
 }
 return null;
 }
+<<<<<<< HEAD
 }
 
+=======
+}
+>>>>>>> 8da7665dda44c454d7c7b7b868fe00c83c796207
