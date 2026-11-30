@@ -1,300 +1,386 @@
 <?php
-// P9 BARU - application/controllers/Pembayaran_controller.php
-// Sisi penyewa: melihat riwayat transaksi dan mengunggah bukti pembayaran DP.
-require_once APPPATH . 'models/Pembayaran_model.php';
-require_once APPPATH . 'models/Transaksi_model.php';
-require_once APPPATH . 'helpers/csrf_helper.php';
-require_once APPPATH . 'helpers/bukti_helper.php';
-
+// Controller sisi penyewa & pelunasan admin
 class Pembayaran_controller extends Controller
 {
-    private Pembayaran_model $pembayaranModel;
-    private Transaksi_model $transaksiModel;
+    private Pembayaran_model $model;
+    private const SESI_TOKEN = 'csrf_pembayaran';
 
     public function __construct()
     {
-        $this->pembayaranModel = new Pembayaran_model();
-        $this->transaksiModel = new Transaksi_model();
+        require_once APPPATH . 'models/Pembayaran_model.php';
+        require_once APPPATH . 'models/Transaksi_model.php';
+        require_once APPPATH . 'helpers/flash_helper.php';
+        require_once APPPATH . 'helpers/bukti_helper.php';
+        $this->model = new Pembayaran_model();
     }
 
-    // GET pembayaran : daftar transaksi penyewa dan status DP.
-    public function riwayat(): void
+    /* ==================================================================
+     * SISI PENYEWA
+     * ================================================================== */
+
+    /* GET pembayaran : daftar pembayaran DP milik penyewa */
+    public function index(): void
     {
         $userPlg = $this->wajibLoginPenyewa();
-        $this->wajibMetode('GET');
+        $this->wajibMetode(['GET']);
 
-        try {
-            $daftar = $this->pembayaranModel->getRiwayatDpPenyewa($userPlg);
-            $jumlahKeranjang = $this->transaksiModel->getJumlahMobilKeranjang($userPlg);
-        } catch (Throwable $e) {
-            error_log('Riwayat pembayaran gagal: ' . $e->getMessage());
-            http_response_code(500);
-            exit('Riwayat transaksi belum dapat ditampilkan. Silakan coba kembali.');
-        }
-
-        $this->view('pembayaran/riwayat', [
-            'daftar' => $daftar,
-            'jumlahKeranjang' => $jumlahKeranjang
+        $this->view('penyewa/pembayaran', [
+            'daftarPembayaran' => $this->model->getDaftarPenyewa($userPlg),
+            'flash' => get_flash_message(),
+            'jumlahKeranjang' => $this->jumlahKeranjang($userPlg),
         ]);
     }
 
-    // GET pembayaran/dp?kode_sewa=... : form unggah bukti.
-    // POST pembayaran/dp               : memproses unggahan (PRG).
-    public function bayarDp(): void
+    /* GET pembayaran/detail/{kode~bayar} : informasi DP + form unggah */
+    public function detail(string $kode = ''): void
     {
         $userPlg = $this->wajibLoginPenyewa();
-        $metode = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $this->wajibMetode(['GET']);
 
-        if ($metode === 'GET') {
-            $this->tampilkanForm($userPlg);
-            return;
+        $kodeBayar = $this->kodeDariUrl($kode);
+        $pembayaran = $kodeBayar === '' ? null : $this->model->getDetailPenyewa($kodeBayar, $userPlg);
+        if ($pembayaran === null) {
+            set_flash_message('danger', 'Data pembayaran tidak ditemukan.');
+            header('Location: ' . site_url('pembayaran'));
+            exit;
         }
 
-        $this->wajibMetode('POST');
-        $this->prosesUnggah($userPlg);
+        $this->view('penyewa/pembayaran_detail', [
+            'pembayaran' => $pembayaran,
+            'daftarKendaraan' => $this->model->getKendaraan($pembayaran['kode_sewa']),
+            'flash' => get_flash_message(),
+            'token' => $this->buatToken(),
+            'jumlahKeranjang' => $this->jumlahKeranjang($userPlg),
+        ]);
     }
 
-    // GET pembayaran/bukti?kode_sewa=... : menampilkan bukti milik penyewa yang sedang login.
-    public function bukti(): void
+    /* POST pembayaran/upload/{kode~bayar} : simpan bukti pembayaran */
+    public function upload(string $kode = ''): void
     {
         $userPlg = $this->wajibLoginPenyewa();
-        $this->wajibMetode('GET');
+        $this->wajibMetode(['POST']);
 
-        $kodeSewa = trim((string) ($_GET['kode_sewa'] ?? ''));
-        if ($kodeSewa === '') {
-            http_response_code(400);
-            exit('Kode transaksi wajib diisi.');
+        $kodeBayar = $this->kodeDariUrl($kode);
+        $kembali = site_url('pembayaran/detail/' . $this->kodeKeUrl($kodeBayar));
+
+        if (!$this->tokenValid((string) ($_POST['csrf_token'] ?? ''))) {
+            set_flash_message('danger', 'Sesi formulir tidak valid. Muat ulang halaman lalu coba lagi.');
+            header('Location: ' . $kembali);
+            exit;
         }
 
+        // Cek kepemilikan dan status sebelum menyimpan berkas apa pun.
+        $pembayaran = $kodeBayar === '' ? null : $this->model->getDetailPenyewa($kodeBayar, $userPlg);
+        if ($pembayaran === null) {
+            set_flash_message('danger', 'Data pembayaran tidak ditemukan.');
+            header('Location: ' . site_url('pembayaran'));
+            exit;
+        }
+        if (
+            $pembayaran['sttus_byr'] !== 'pending'
+            || $pembayaran['tgl_wkt_ver'] !== null
+            || $pembayaran['status_sewa'] !== 'diajukan'
+        ) {
+            set_flash_message('danger', 'Pembayaran ini sudah diproses. Bukti tidak dapat diubah.');
+            header('Location: ' . $kembali);
+            exit;
+        }
+
+        // 1) simpan berkas ke direktori bukti pembayaran
+        $unggah = simpan_bukti_bayar('ft_byr');
+        if (!$unggah['success']) {
+            set_flash_message('danger', (string) $unggah['error']);
+            header('Location: ' . $kembali);
+            exit;
+        }
+        $namaBaru = (string) $unggah['filename'];
+
+        // 2) perbarui data pembayaran; bila gagal, berkas baru dibuang
         try {
-            $dp = $this->pembayaranModel->getDpPenyewa($kodeSewa, $userPlg);
+            $namaLama = $this->model->simpanBukti($kodeBayar, $userPlg, $namaBaru);
+        } catch (InvalidArgumentException $e) {
+            hapus_bukti_bayar($namaBaru);
+            set_flash_message('danger', $e->getMessage());
+            header('Location: ' . $kembali);
+            exit;
         } catch (Throwable $e) {
-            error_log('Pengambilan bukti pembayaran gagal: ' . $e->getMessage());
-            http_response_code(500);
-            exit('Bukti pembayaran belum dapat ditampilkan. Silakan coba kembali.');
+            hapus_bukti_bayar($namaBaru);
+            error_log('Unggah bukti pembayaran gagal: ' . $e->getMessage());
+            set_flash_message('danger', 'Bukti pembayaran gagal disimpan. Silakan coba lagi.');
+            header('Location: ' . $kembali);
+            exit;
         }
 
-        if ($dp === null || (string) ($dp['ft_byr'] ?? '') === '') {
+        // 3) berkas lama dihapus hanya setelah database berhasil diperbarui
+        if ($namaLama !== null && $namaLama !== $namaBaru) {
+            hapus_bukti_bayar($namaLama);
+        }
+
+        unset($_SESSION[self::SESI_TOKEN]);
+        set_flash_message('success', 'Bukti pembayaran berhasil diunggah. Menunggu verifikasi admin.');
+        header('Location: ' . $kembali);
+        exit;
+    }
+
+    /* GET pembayaran/bukti/{kode~bayar} : menampilkan gambar bukti (hanya pemilik) */
+    public function bukti(string $kode = ''): void
+    {
+        $userPlg = $this->wajibLoginPenyewa();
+        $this->wajibMetode(['GET']);
+
+        $kodeBayar = $this->kodeDariUrl($kode);
+        $pembayaran = $kodeBayar === '' ? null : $this->model->getDetailPenyewa($kodeBayar, $userPlg);
+        if ($pembayaran === null) {
             http_response_code(404);
             exit('Bukti pembayaran tidak ditemukan.');
         }
-
-        kirim_bukti_pembayaran((string) $dp['ft_byr']);
+        kirim_bukti_bayar($pembayaran['ft_byr']);
     }
 
-    private function tampilkanForm(string $userPlg): void
+    /* ==================================================================
+     * SISI ADMIN (P10: Pelunasan & Dokumen Transaksi)
+     * ================================================================== */
+
+    /**
+     * P10: Menampilkan daftar transaksi yang masih memiliki kewajiban pelunasan.
+     */
+    public function pelunasanIndex(): void
     {
-        $kodeSewa = trim((string) ($_GET['kode_sewa'] ?? ''));
+        $username = $this->wajibLoginAdmin();
+        $this->wajibMetode(['GET']);
+
+        try {
+            $daftarPelunasan = $this->model->getDaftarPelunasan();
+            $flash = $_SESSION['flash_pembayaran'] ?? get_flash_message();
+            unset($_SESSION['flash_pembayaran']);
+
+            $this->view('admin/pelunasan', [
+                'username' => $username,
+                'daftarPelunasan' => $daftarPelunasan,
+                'flash' => $flash
+            ]);
+        } catch (Throwable $e) {
+            error_log('Daftar pelunasan gagal ditampilkan: ' . $e->getMessage());
+            http_response_code(500);
+            exit('Daftar transaksi pelunasan belum dapat ditampilkan. Silakan coba kembali.');
+        }
+    }
+
+    /**
+     * P10: Menampilkan detail transaksi, riwayat pembayaran, dan sisa kewajiban.
+     */
+    public function pelunasanDetail(string $kodeSewa = ''): void
+    {
+        $username = $this->wajibLoginAdmin();
+        $this->wajibMetode(['GET']);
+
+        $kodeSewa = $this->kodeDariUrl($kodeSewa);
         if ($kodeSewa === '') {
-            $this->redirectDenganPesan(
-                'pembayaran',
-                'error',
-                'Pilih transaksi yang akan dibayar terlebih dahulu.'
-            );
+            http_response_code(400);
+            exit('Kode transaksi sewa wajib tersedia.');
         }
 
         try {
-            $dp = $this->pembayaranModel->getDpPenyewa($kodeSewa, $userPlg);
-            if ($dp === null) {
+            $detailPelunasan = $this->model->getDetailPelunasan($kodeSewa);
+            if ($detailPelunasan === null) {
                 http_response_code(404);
-                exit('Transaksi tidak ditemukan atau bukan milik akun ini.');
+                exit('Transaksi sewa tidak ditemukan.');
             }
-            $jumlahKeranjang = $this->transaksiModel->getJumlahMobilKeranjang($userPlg);
-        } catch (Throwable $e) {
-            error_log('Tampilan form pembayaran gagal: ' . $e->getMessage());
-            http_response_code(500);
-            exit('Halaman pembayaran belum dapat ditampilkan. Silakan coba kembali.');
-        }
+            $flash = $_SESSION['flash_pembayaran'] ?? get_flash_message();
+            unset($_SESSION['flash_pembayaran']);
 
-        $this->view('pembayaran/form_dp', [
-            'dp' => $dp,
-            'csrf' => csrf_token('pembayaran'),
-            'jumlahKeranjang' => $jumlahKeranjang
-        ]);
+            $this->view('admin/pelunasan_detail', [
+                'username' => $username,
+                'detailPelunasan' => $detailPelunasan,
+                'flash' => $flash
+            ]);
+        } catch (Throwable $e) {
+            error_log('Detail pelunasan gagal ditampilkan: ' . $e->getMessage());
+            http_response_code(500);
+            exit('Detail transaksi pelunasan belum dapat ditampilkan. Silakan coba kembali.');
+        }
     }
 
-    private function prosesUnggah(string $userPlg): void
+    /**
+     * P10: Mencatat pelunasan yang diterima langsung oleh admin.
+     */
+    public function prosesPelunasan(string $kodeSewa = ''): void
     {
-        $kodeSewa = trim((string) ($_POST['kode_sewa'] ?? ''));
+        $this->wajibLoginAdmin();
+        $this->wajibMetode(['POST']);
 
-        // Jika ukuran unggahan melebihi post_max_size, PHP mengosongkan $_POST.
-        if (!csrf_valid('pembayaran', $_POST['csrf_token'] ?? null)) {
-            $this->redirectDenganPesan(
-                'pembayaran',
-                'error',
-                'Formulir tidak valid atau ukuran berkas melebihi batas. Muat ulang halaman lalu coba kembali.'
-            );
-        }
+        $kodeSewa = $this->kodeDariUrl($kodeSewa);
+        $metodeBayar = trim((string) ($_POST['mtode_byr'] ?? ''));
 
         if ($kodeSewa === '') {
             http_response_code(400);
-            exit('Kode transaksi wajib diisi.');
+            exit('Kode transaksi sewa wajib tersedia.');
         }
 
-        $uriForm = 'pembayaran/dp?kode_sewa=' . rawurlencode($kodeSewa);
+        $urlKembali = 'admin/pembayaran/pelunasan/' . $this->kodeKeUrl($kodeSewa);
 
-        $upload = $this->uploadBukti('ft_byr');
-        if (!$upload['success']) {
-            $this->redirectDenganPesan($uriForm, 'error', (string) $upload['error']);
+        if (!in_array($metodeBayar, ['tunai', 'transfer'], true)) {
+            $this->redirectDenganPesan(
+                $urlKembali,
+                'error',
+                'Metode pembayaran harus tunai atau transfer.'
+            );
         }
-        $namaBaru = (string) $upload['filename'];
+
+        $namaFileBukti = null;
+        if ($metodeBayar === 'transfer') {
+            $hasilUpload = simpan_bukti_bayar('ft_byr');
+            if (!$hasilUpload['success']) {
+                $this->redirectDenganPesan(
+                    $urlKembali,
+                    'error',
+                    (string) $hasilUpload['error']
+                );
+            }
+            $namaFileBukti = (string) $hasilUpload['filename'];
+        }
 
         try {
-            $namaLama = $this->pembayaranModel->simpanBuktiDp(
+            $kodeBayar = $this->model->simpanPelunasan(
                 $kodeSewa,
-                $userPlg,
-                $namaBaru
+                $metodeBayar,
+                $namaFileBukti
+            );
+            $this->redirectDenganPesan(
+                $urlKembali,
+                'success',
+                'Pelunasan berhasil dicatat dengan kode pembayaran ' . $kodeBayar
+                . '. Status pembayaran: valid; status transaksi: lunas.'
             );
         } catch (InvalidArgumentException $e) {
-            $this->hapusBukti($namaBaru);
-            $this->redirectDenganPesan($uriForm, 'error', $e->getMessage());
-        } catch (Throwable $e) {
-            $this->hapusBukti($namaBaru);
-            error_log('Simpan bukti pembayaran DP gagal: ' . $e->getMessage());
+            if ($namaFileBukti !== null) {
+                hapus_bukti_bayar($namaFileBukti);
+            }
             $this->redirectDenganPesan(
-                $uriForm,
+                $urlKembali,
                 'error',
-                'Bukti pembayaran belum berhasil disimpan. Silakan coba kembali.'
+                $e->getMessage()
+            );
+        } catch (Throwable $e) {
+            error_log('Proses pelunasan gagal: ' . $e->getMessage());
+            if ($namaFileBukti !== null) {
+                hapus_bukti_bayar($namaFileBukti);
+            }
+            $this->redirectDenganPesan(
+                $urlKembali,
+                'error',
+                'Pelunasan belum berhasil dicatat. Pastikan transaksi masih memiliki '
+                . 'sisa kewajiban dan belum pernah dilunasi.'
             );
         }
+    }
 
-        // File lama dihapus hanya setelah database berhasil diperbarui.
-        if ($namaLama !== null) {
-            $this->hapusBukti($namaLama);
+    /**
+     * P10: Menampilkan dokumen transaksi yang siap dicetak.
+     */
+    public function dokumenTransaksi(string $kodeSewa = ''): void
+    {
+        $this->wajibLoginAdmin();
+        $this->wajibMetode(['GET']);
+
+        $kodeSewa = $this->kodeDariUrl($kodeSewa);
+        if ($kodeSewa === '') {
+            http_response_code(400);
+            exit('Kode transaksi sewa wajib tersedia.');
         }
 
-        $this->redirectDenganPesan(
-            'pembayaran',
-            'success',
-            'Bukti pembayaran DP berhasil diunggah. Pembayaran menunggu verifikasi admin.'
-        );
+        try {
+            $detailPelunasan = $this->model->getDetailPelunasan($kodeSewa);
+            if ($detailPelunasan === null) {
+                http_response_code(404);
+                exit('Data transaksi tidak ditemukan.');
+            }
+            $this->view('admin/dokumen_transaksi', [
+                'detailPelunasan' => $detailPelunasan
+            ]);
+        } catch (Throwable $e) {
+            error_log('Dokumen transaksi gagal ditampilkan: ' . $e->getMessage());
+            http_response_code(500);
+            exit('Dokumen transaksi belum dapat ditampilkan. Silakan coba kembali.');
+        }
     }
+
+    /* ==================================================================
+     * PENDUKUNG
+     * ================================================================== */
 
     private function wajibLoginPenyewa(): string
     {
         $userPlg = trim((string) ($_SESSION['penyewa_user_plg'] ?? ''));
         if ($userPlg === '') {
-            $_SESSION['flash_penyewa_nav'] =
-                'Silakan login terlebih dahulu untuk mengakses pembayaran.';
+            $_SESSION['flash_penyewa_nav'] = 'Silakan login terlebih dahulu untuk melihat pembayaran.';
             header('Location: ' . site_url('auth/login-penyewa'));
             exit;
         }
         return $userPlg;
     }
 
-    private function wajibMetode(string $metodeDiizinkan): void
+    private function wajibLoginAdmin(): string
     {
-        $metodeAktif = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
-        if ($metodeAktif !== $metodeDiizinkan) {
-            http_response_code(405);
-            header('Allow: ' . $metodeDiizinkan);
-            exit('Method Not Allowed');
+        $username = trim((string) ($_SESSION['admin_username'] ?? ''));
+        if ($username === '') {
+            header('Location: ' . site_url('auth/login-admin'));
+            exit;
         }
+        return $username;
     }
 
-    // Flash memakai kunci flash_transaksi yang sudah ditampilkan oleh katalog/navbar.php.
-    private function redirectDenganPesan(
-        string $uri,
-        string $jenis,
-        string $pesan
-    ): never {
-        $_SESSION['flash_transaksi'] = [
-            'type' => $jenis,
-            'message' => $pesan
+    private function redirectDenganPesan(string $path, string $tipe, string $pesan): void
+    {
+        $_SESSION['flash_pembayaran'] = [
+            'type' => $tipe === 'error' ? 'danger' : $tipe,
+            'message' => $pesan,
         ];
-        header('Location: ' . site_url($uri));
+        set_flash_message($tipe === 'error' ? 'danger' : $tipe, $pesan);
+        header('Location: ' . site_url($path));
         exit;
     }
 
-    private function direktoriBukti(): string
+    private function jumlahKeranjang(string $userPlg): int
     {
-        return dirname(APPPATH) . DIRECTORY_SEPARATOR . 'uploads'
-            . DIRECTORY_SEPARATOR . 'bayar' . DIRECTORY_SEPARATOR;
-    }
-
-    // Pola unggah sama dengan Penyewa_controller/Mobil_controller, tetapi file WAJIB ada.
-    private function uploadBukti(string $field): array
-    {
-        $gagal = static fn(string $pesan): array => [
-            'success' => false,
-            'filename' => null,
-            'error' => $pesan
-        ];
-
-        if (
-            !isset($_FILES[$field]) ||
-            ($_FILES[$field]['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE
-        ) {
-            return $gagal('Bukti pembayaran wajib diunggah.');
-        }
-
-        $file = $_FILES[$field];
-        if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            return $gagal('Unggah bukti gagal. Periksa ukuran file dan konfigurasi PHP.');
-        }
-
-        if (
-            !isset($file['tmp_name'], $file['size']) ||
-            !is_uploaded_file($file['tmp_name']) ||
-            (int) $file['size'] < 1 ||
-            (int) $file['size'] > 5 * 1024 * 1024
-        ) {
-            return $gagal('Bukti harus berukuran lebih dari 0 byte dan maksimal 5 MB.');
-        }
-
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $mime = $finfo->file($file['tmp_name']);
-        $diizinkan = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp'
-        ];
-        if (
-            !is_string($mime) ||
-            !isset($diizinkan[$mime]) ||
-            @getimagesize($file['tmp_name']) === false
-        ) {
-            return $gagal('Format bukti harus JPEG, PNG, atau WEBP yang valid.');
-        }
-
-        $dir = $this->direktoriBukti();
-        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
-            return $gagal('Folder penyimpanan bukti pembayaran tidak dapat dibuat.');
-        }
-        if (!is_writable($dir)) {
-            return $gagal('Folder penyimpanan bukti pembayaran tidak dapat ditulis.');
-        }
-
         try {
-            $filename = $field . '_' . date('YmdHis') . '_'
-                . bin2hex(random_bytes(8)) . '.' . $diizinkan[$mime];
+            return (new Transaksi_model())->getJumlahMobilKeranjang($userPlg);
         } catch (Throwable $e) {
-            return $gagal('Nama file bukti gagal dibuat.');
+            return 0;
         }
-
-        if (!move_uploaded_file($file['tmp_name'], $dir . $filename)) {
-            return $gagal('Bukti gagal dipindahkan ke folder penyimpanan.');
-        }
-
-        return [
-            'success' => true,
-            'filename' => $filename,
-            'error' => null
-        ];
     }
 
-    // Hanya menghapus nama file yang cocok dengan pola uploadBukti().
-    private function hapusBukti(?string $filename): void
+    private function wajibMetode(array $diizinkan): void
     {
-        if (
-            $filename === null ||
-            !preg_match('/\Aft_byr_\d{14}_[a-f0-9]{16}\.(jpg|png|webp)\z/', $filename)
-        ) {
-            return;
+        $metode = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        if (!in_array($metode, $diizinkan, true)) {
+            http_response_code(405);
+            header('Allow: ' . implode(', ', $diizinkan));
+            exit('Metode request tidak diizinkan.');
         }
-        $path = $this->direktoriBukti() . $filename;
-        if (is_file($path)) {
-            @unlink($path);
+    }
+
+    private function kodeKeUrl(string $kode): string
+    {
+        return rawurlencode(str_replace('/', '~', $kode));
+    }
+
+    private function kodeDariUrl(string $kode): string
+    {
+        return trim(str_replace('~', '/', $kode));
+    }
+
+    private function buatToken(): string
+    {
+        if (empty($_SESSION[self::SESI_TOKEN])) {
+            $_SESSION[self::SESI_TOKEN] = bin2hex(random_bytes(32));
         }
+        return $_SESSION[self::SESI_TOKEN];
+    }
+
+    private function tokenValid(string $token): bool
+    {
+        $sesi = (string) ($_SESSION[self::SESI_TOKEN] ?? '');
+        return $sesi !== '' && $token !== '' && hash_equals($sesi, $token);
     }
 }

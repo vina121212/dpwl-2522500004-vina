@@ -309,10 +309,9 @@ class Transaksi_controller extends Controller
                     'Checkout belum berhasil. Periksa kembali keranjang Anda.'
                 );
             }
-            // P9: setelah checkout, penyewa diarahkan membayar DP pada record yang sudah dibuat.
             $_SESSION['flash_penyewa_nav'] =
-                'Checkout berhasil. Silakan unggah bukti pembayaran DP agar transaksi dapat diverifikasi admin.';
-            header('Location: ' . site_url('pembayaran/dp?kode_sewa=' . rawurlencode($kodeSewa)));
+                'Checkout berhasil. Transaksi diajukan dan menunggu persetujuan admin.';
+            header('Location: ' . site_url('katalog'));
             exit;
         } catch (Throwable $e) {
             error_log('Checkout transaksi gagal: ' . $e->getMessage());
