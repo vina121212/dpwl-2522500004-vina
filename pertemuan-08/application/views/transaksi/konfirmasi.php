@@ -21,7 +21,7 @@ transaksi.</p>
 <div class="container">
 <div class="card border-0 shadow-sm mb-4">
 <div class="card-header bg-light">
-<h2 class="h5 mb-0">Ringkasan Sewa</h2>
+    <h2 class="h5 mb-0">Ringkasan Sewa</h2>
 </div>
 <div class="card-body">
 <dl class="row mb-0">

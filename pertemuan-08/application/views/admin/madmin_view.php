@@ -76,7 +76,6 @@ class="btn btn-primary btn-sm">
 <?php if ($admin['status_akun'] === 'aktif'): ?>
 <span class="label label-success">Aktif</span>
 <?php else: ?>
-
     <span class="label label-default">Nonaktif</span>
 <?php endif; ?>
 </td>
@@ -145,10 +144,10 @@ class="form-control"
 id="username"
 name="username"
 maxlength="15"
-
 value="<?= htmlspecialchars($admin_dipilih['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
 <?= $isEdit ? 'readonly' : '' ?>
 required>
+</div>
 </div>
 <div class="form-group">
 <label for="password">
@@ -165,27 +164,21 @@ name="password"
 </div>
 <!-- DIPERBARUI - input File dari template diganti radio button status akun. -->
 <div class="form-group">
-<label>Status Akun</label>
-<div class="radio">
-<label>
-<input type="radio"
-name="status_akun"
-value="aktif"
-<?= (($admin_dipilih['status_akun'] ?? '') === 'aktif') ? 'checked' : '' ?>
-required>
-Aktif
-</label>
-</div>
-<div class="radio">
-<label>
-<input type="radio"
-name="status_akun"
-value="nonaktif"
-<?= (($admin_dipilih['status_akun'] ?? '') === 'nonaktif') ? 'checked' : '' ?>>
-Nonaktif
-</label>
-</div>
-</div>
+    <label>Status Akun</label>
+    <div class="radio">
+        <label>
+            <input type="radio" name="status_akun" value="aktif" 
+            <?php echo (isset($admin_dipilih['status_akun']) && strtolower($admin_dipilih['status_akun']) === 'aktif') ? 'checked' : ''; ?> required>
+            Aktif
+        </label>
+    </div>
+    <div class="radio">
+        <label>
+            <input type="radio" name="status_akun" value="nonaktif" 
+            <?php echo (isset($admin_dipilih['status_akun']) && strtolower($admin_dipilih['status_akun']) === 'nonaktif') ? 'checked' : ''; ?>>
+            Nonaktif
+        </label>
+    </div>
 </div>
 <div class="box-footer">
 <button type="submit" class="btn btn-primary">

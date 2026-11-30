@@ -16,10 +16,8 @@ $flashClass = $flashType === 'success' ? 'alert-success' : 'alert-danger';
 $zonaWaktu = new DateTimeZone('Asia/Jakarta');
 $minimumMulai = (new DateTimeImmutable('now', $zonaWaktu))->modify('+2 hours');
 $minTanggalMulai = $minimumMulai->format('Y-m-d');
-$minTanggalSelesai = (new DateTimeImmutable(
-    (string) ($keranjang['tgl_mulai'] ?? $minTanggalMulai),
-    $zonaWaktu
-))->modify('+1 day')->format('Y-m-d');
+$minTanggalSelesai = (new DateTimeImmutable((string) ($keranjang['tgl_mulai'] ?? $minTanggalMulai), $zonaWaktu))
+    ->modify('+1 day')->format('Y-m-d');
 ?>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
 <style>
@@ -70,15 +68,16 @@ $minTanggalSelesai = (new DateTimeImmutable(
 <section class="py-5">
     <div class="container">
         <?php if ($flashMessage !== ''): ?>
-            <div class="alert <?= $e($flashClass) ?> alert-dismissible fade show" role="alert">
-                <?= $e($flashMessage) ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-            </div>
+        <div class="alert <?= $e($flashClass) ?> alert-dismissible fade show" role="alert">
+            <?= $e($flashMessage) ?>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+        </div>
         <?php endif; ?>
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-header bg-white">
                 <h2 class="h5 mb-0">Informasi Transaksi</h2>
             </div>
+
             <form method="post" action="<?= $e(site_url('transaksi/perbarui-periode')) ?>" id="form-periode-sewa">
                 <input type="hidden" name="kode_sewa" value="<?= $e($keranjang['kode_sewa'] ?? '') ?>">
                 <div class="card-body">
@@ -122,83 +121,84 @@ $minTanggalSelesai = (new DateTimeImmutable(
             </form>
         </div>
         <?php if ($detail === []): ?>
-            <div class="alert alert-info" role="status">
-                Keranjang masih kosong. Pilih kendaraan dari katalog untuk memulai transaksi.
-            </div>
+        <div class="alert alert-info" role="status">
+            Keranjang masih kosong. Pilih kendaraan dari katalog untuk memulai transaksi.
+        </div>
         <?php else: ?>
-            <div class="table-responsive mb-4">
-                <table class="table table-bordered table-hover align-middle bg-white">
-                    <thead class="table-light">
-                        <tr>
-                            <th scope="col">Kendaraan</th>
-                            <th scope="col">Nomor Polisi</th>
-                            <th scope="col" class="text-end">Harga per Hari</th>
-                            <th scope="col" class="text-center">Durasi</th>
-                            <th scope="col" class="text-end">Subtotal</th>
-                            <th scope="col" class="text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($detail as $item): ?>
-                            <?php
-                            $harga = (int) ($item['hrg_sewa'] ?? 0);
-                            $hari = (int) ($item['n_hari'] ?? 0);
-                            $subtotal = $harga * $hari;
-                            $foto = trim((string) ($item['ft_depan'] ?? ''));
-                            ?>
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center gap-3">
-                                        <?php if ($foto !== ''): ?>
-                                            <img
-                                                src="<?= $e(base_url('uploads/mobil/') . rawurlencode($foto)) ?>"
-                                                alt="<?= $e($item['nm_mobil'] ?? 'Foto kendaraan') ?>"
-                                                style="width: 88px; height: 62px; object-fit: cover;"
-                                                loading="lazy">
-                                        <?php else: ?>
-                                            <div class="bg-light border d-flex align-items-center justify-content-center" style="width: 88px; height: 62px;">
-                                                <i class="fas fa-car text-muted" aria-hidden="true"></i>
-                                            </div>
-                                        <?php endif; ?>
-                                        <span class="fw-semibold"><?= $e($item['nm_mobil'] ?? '') ?></span>
-                                    </div>
-                                </td>
-                                <td><?= $e($item['no_plat'] ?? '') ?></td>
-                                <td class="text-end text-nowrap"><?= $e($formatRupiah($harga)) ?></td>
-                                <td class="text-center"><?= $e($hari) ?> hari</td>
-                                <td class="text-end text-nowrap fw-semibold"><?= $e($formatRupiah($subtotal)) ?></td>
-                                <td class="text-center">
-                                    <form method="post" action="<?= $e(site_url('transaksi/hapus')) ?>" onsubmit="return confirm('Hapus kendaraan ini dari keranjang?');">
-                                        <input type="hidden" name="kode_sewa" value="<?= $e($keranjang['kode_sewa'] ?? '') ?>">
-                                        <input type="hidden" name="no_plat" value="<?= $e($item['no_plat'] ?? '') ?>">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            <i class="fas fa-trash-alt me-1" aria-hidden="true"></i> Hapus
-                                        </button>
-                                    </form>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <th colspan="4" class="text-end">Total Sewa</th>
-                            <th class="text-end text-nowrap"><?= $e($formatRupiah($keranjang['total'] ?? 0)) ?></th>
-                            <th></th>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                <p class="mb-0 small">
-                    Checkout mengajukan transaksi kepada admin. Status kendaraan tidak berubah menjadi disewa sampai transaksi disetujui admin.
-                </p>
-                <form method="get" action="<?= $e(site_url('transaksi/checkout')) ?>">
-                    <input type="hidden" name="kode_sewa" value="<?= $e($keranjang['kode_sewa'] ?? '') ?>">
-                    <button type="submit" class="btn btn-success btn-lg" <?= $detail === [] ? 'disabled' : '' ?>>
-                        <i class="fas fa-arrow-right me-1" aria-hidden="true"></i> Checkout / Lihat Konfirmasi
-                    </button>
-                </form>
-            </div>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-hover align-middle bg-white">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Kendaraan</th>
+                        <th scope="col">Nomor Polisi</th>
+                        <th scope="col" class="text-end">Harga per Hari</th>
+                        <th scope="col" class="text-center">Durasi</th>
+                        <th scope="col" class="text-end">Subtotal</th>
+                        <th scope="col" class="text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($detail as $item): ?>
+                    <?php
+                    $harga = (int) ($item['hrg_sewa'] ?? 0);
+                    $hari = (int) ($item['n_hari'] ?? 0);
+                    $subtotal = $harga * $hari;
+                    $foto = trim((string) ($item['ft_depan'] ?? ''));
+                    ?>
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <?php if ($foto !== ''): ?>
+                                <img src="<?= $e(base_url('uploads/mobil/') . rawurlencode($foto)) ?>"
+                                    alt="<?= $e($item['nm_mobil'] ?? 'Foto kendaraan') ?>"
+                                    style="width: 88px; height: 62px; object-fit: cover;"
+                                    loading="lazy">
+                                <?php else: ?>
+                                <div class="bg-light border d-flex align-items-center justify-content-center" style="width: 88px; height: 62px;">
+                                    <i class="fas fa-car text-muted" aria-hidden="true"></i>
+                                </div>
+                                <?php endif; ?>
+                                <span class="fw-semibold"><?= $e($item['nm_mobil'] ?? '') ?></span>
+                            </div>
+                        </td>
+                        <td><?= $e($item['no_plat'] ?? '') ?></td>
+                        <td class="text-end text-nowrap"><?= $e($formatRupiah($harga)) ?></td>
+                        <td class="text-center"><?= $e($hari) ?> hari</td>
+                        <td class="text-end text-nowrap fw-semibold"><?= $e($formatRupiah($subtotal)) ?></td>
+                        <td class="text-center">
+                            <form method="post" action="<?= $e(site_url('transaksi/hapus')) ?>"
+                                onsubmit="return confirm('Hapus kendaraan ini dari keranjang?');">
+                                <input type="hidden" name="kode_sewa" value="<?= $e($keranjang['kode_sewa'] ?? '') ?>">
+                                <input type="hidden" name="no_plat" value="<?= $e($item['no_plat'] ?? '') ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash-alt me-1" aria-hidden="true"></i> Hapus
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">Total Sewa</th>
+                        <th class="text-end text-nowrap"><?= $e($formatRupiah($keranjang['total'] ?? 0)) ?></th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <p class="mb-0 small">
+                Checkout mengajukan transaksi kepada admin. Status kendaraan tidak berubah menjadi disewa sampai transaksi disetujui admin.
+            </p>
+            <form method="get" action="<?= $e(site_url('transaksi/checkout')) ?>">
+                <input type="hidden" name="kode_sewa" value="<?= $e($keranjang['kode_sewa'] ?? '') ?>">
+                <button type="submit" class="btn btn-success btn-lg" <?= $detail === [] ? 'disabled' : '' ?>>
+                    <i class="fas fa-arrow-right me-1" aria-hidden="true"></i> Checkout / Lihat Konfirmasi
+                </button>
+            </form>
+        </div>
         <?php endif; ?>
     </div>
 </section>
@@ -209,11 +209,13 @@ $minTanggalSelesai = (new DateTimeImmutable(
     const waktuAmbil = document.getElementById('wkt_ambil');
     const formPeriode = document.getElementById('form-periode-sewa');
     if (!tanggalMulai || !tanggalSelesai || !waktuAmbil || !formPeriode) return;
+
     const pad = (angka) => String(angka).padStart(2, '0');
     const formatTanggal = (tanggal) =>
         `${tanggal.getFullYear()}-${pad(tanggal.getMonth() + 1)}-${pad(tanggal.getDate())}`;
     const formatWaktu = (tanggal) =>
         `${pad(tanggal.getHours())}:${pad(tanggal.getMinutes())}`;
+
     function hitungBatasWaktu() {
         const sekarang = new Date();
         const batas = new Date(sekarang.getTime() + 2 * 60 * 60 * 1000);
@@ -236,6 +238,7 @@ $minTanggalSelesai = (new DateTimeImmutable(
         const batasWaktu = tanggalMulai.value === tanggalBatas ?
             formatWaktu(batas) :
             '00:00';
+
         waktuAmbil.replaceChildren();
         let waktuTerpilihTersedia = false;
         for (let menit = 0; menit < 24 * 60; menit++) {
@@ -262,6 +265,7 @@ $minTanggalSelesai = (new DateTimeImmutable(
             label.textContent = `Waktu paling awal: ${tanggalMulai.value} pukul ${batasWaktu} WIB.`;
         }
     }
+
     tanggalMulai.addEventListener('change', hitungBatasWaktu);
     tanggalSelesai.addEventListener('change', () => {
         if (tanggalSelesai.value < tanggalSelesai.min) {

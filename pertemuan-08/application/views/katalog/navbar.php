@@ -5,12 +5,11 @@ unset($_SESSION['flash_penyewa_nav']);
 $e = static function ($value): string {
 return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
-
 // P7: menghitung jumlah mobil di keranjang penyewa
 $jumlahKeranjang = (int) ($jumlahKeranjang ?? 0);
 // P7: menampilkan flash message untuk katalog
 $flashKatalog = $_SESSION['flash_transaksi'] ?? null;
-unset($_SESSION['flash_transaksi']);    
+unset($_SESSION['flash_transaksi']);
 ?>
 <!-- Start Top Nav -->
 <nav class="navbar navbar-expand-lg bg-dark navbar-light d-none d-lg-block" id="templatemo_nav_top">
@@ -41,6 +40,8 @@ linkedin fa-sm fa-fw"></i></a>
 </div>
 </div>
 </nav>
+<!-- Close Top Nav -->
+<!-- Header -->
 <nav class="navbar navbar-expand-lg navbar-light shadow">
 <div class="container d-flex justify-content-between align-items-center">
 <a
@@ -88,6 +89,12 @@ Login Penyewa
 </li>
 <?php else: ?>
 <li class="nav-item">
+<a class="nav-link"
+href="<?= $e(site_url('pembayaran')) ?>">
+Pembayaran
+</a>
+</li>
+<li class="nav-item">
 <form
 action="<?= $e(site_url('auth/logout-penyewa')) ?>"
 method="post"
@@ -116,7 +123,7 @@ target="#templatemo_search">
 <i class="fa fa-fw fa-search text-dark mr-2"></i>
 </a>
 <?php if ($isPenyewaLogin): ?>
-<a class="nav-icon position-relative text-decoration-none" href="<?=
+    <a class="nav-icon position-relative text-decoration-none" href="<?=
 $e(site_url('transaksi/keranjang')) ?>" aria-label="Keranjang, <?= $jumlahKeranjang ?> kendaraan">
 
 <i class="fa fa-fw fa-cart-arrow-down text-dark mr-1"></i>

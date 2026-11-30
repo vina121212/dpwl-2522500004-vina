@@ -14,7 +14,6 @@ class Transaksi_controller extends Controller
     {
         $userPlg = $this->wajibLoginPenyewa();
         $this->wajibMetode('POST');
-
         $noPlat = trim((string) ($_POST['no_plat'] ?? ''));
         $asal = (string) ($_POST['return_to'] ?? 'katalog');
         $asal = $asal === 'detail' ? 'detail' : 'katalog';
@@ -59,11 +58,69 @@ class Transaksi_controller extends Controller
         }
     }
 
+    private function wajibLoginPenyewa(): string
+    {
+        $userPlg = trim(
+            (string) ($_SESSION['penyewa_user_plg'] ?? '')
+        );
+        if ($userPlg === '') {
+            $_SESSION['flash_penyewa_nav'] =
+                'Silakan login terlebih dahulu untuk mengakses transaksi.';
+            header('Location: ' . site_url('auth/login-penyewa'));
+            exit;
+        }
+        return $userPlg;
+    }
+
+    private function wajibMetode(string $metodeDiizinkan): void
+    {
+        $metodeAktif = strtoupper(
+            (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')
+        );
+        if ($metodeAktif !== $metodeDiizinkan) {
+            http_response_code(405);
+            header('Allow: ' . $metodeDiizinkan);
+            exit('Method Not Allowed');
+        }
+    }
+
+    private function redirectTambahDenganPesan(
+        string $asal,
+        string $noPlat,
+        string $jenis,
+        string $pesan
+    ): never {
+        $_SESSION['flash_transaksi'] = [
+            'type' => $jenis,
+            'message' => $pesan
+        ];
+        if ($asal === 'detail' && $noPlat !== '') {
+            $uri = 'katalog/detail/' . rawurlencode($noPlat);
+        } else {
+            $uri = 'katalog';
+        }
+        header('Location: ' . site_url($uri));
+        exit;
+    }
+
+    private function pesanBisnisAman(string $pesan): string
+    {
+        $pesanDikenal = [
+            'Kendaraan tidak berstatus tersedia.',
+            'Kendaraan sudah ada dalam keranjang ini.',
+            'Kendaraan tidak ditemukan.',
+            'Nomor transaksi harian telah mencapai batas 99.',
+            'Kunci proses tidak diperoleh. Silakan coba lagi.'
+        ];
+        return in_array($pesan, $pesanDikenal, true)
+            ? $pesan
+            : 'Permintaan transaksi belum berhasil. Periksa data dan coba kembali.';
+    }
+
     public function keranjang(string $kodeSewa = ''): void
     {
         $userPlg = $this->wajibLoginPenyewa();
         $this->wajibMetode('GET');
-
         $kodeSewa = trim($kodeSewa !== '' ? $kodeSewa : (string) ($_GET['kode_sewa'] ?? ''));
 
         if ($kodeSewa === '') {
@@ -83,7 +140,7 @@ class Transaksi_controller extends Controller
                     'Pencarian keranjang aktif gagal: ' . $e->getMessage()
                 );
                 http_response_code(500);
-                exit('Error pencarian keranjang aktif: ' . $e->getMessage());
+                exit('Keranjang belum dapat ditemukan. Silakan coba kembali.');
             }
         }
 
@@ -93,10 +150,8 @@ class Transaksi_controller extends Controller
                 http_response_code(404);
                 exit('Keranjang tidak ditemukan atau bukan milik akun ini.');
             }
-
             $flash = $_SESSION['flash_transaksi'] ?? null;
             unset($_SESSION['flash_transaksi']);
-
             $this->view('transaksi/keranjang', [
                 'keranjang' => $keranjang,
                 'flash' => $flash,
@@ -105,7 +160,7 @@ class Transaksi_controller extends Controller
         } catch (Throwable $e) {
             error_log('Tampilan keranjang gagal: ' . $e->getMessage());
             http_response_code(500);
-            exit('Error tampilan keranjang: ' . $e->getMessage());
+            exit('Keranjang belum dapat ditampilkan. Silakan coba kembali.');
         }
     }
 
@@ -113,7 +168,6 @@ class Transaksi_controller extends Controller
     {
         $userPlg = $this->wajibLoginPenyewa();
         $this->wajibMetode('POST');
-
         $kodeSewa = trim((string) ($_POST['kode_sewa'] ?? ''));
         $tglMulai = trim((string) ($_POST['tgl_mulai'] ?? ''));
         $tglSelesai = trim((string) ($_POST['tgl_selesai'] ?? ''));
@@ -157,7 +211,6 @@ class Transaksi_controller extends Controller
     {
         $userPlg = $this->wajibLoginPenyewa();
         $this->wajibMetode('POST');
-
         $kodeSewa = trim((string) ($_POST['kode_sewa'] ?? ''));
         $noPlat = trim((string) ($_POST['no_plat'] ?? ''));
 
@@ -221,7 +274,7 @@ class Transaksi_controller extends Controller
                 }
 
                 $total = (int) ($keranjang['total'] ?? 0);
-                $dp = (int) round($total * 30 / 100);
+                $dp = (int) round(($total * 30) / 100);
                 $sisa = $total - $dp;
 
                 $this->view('transaksi/konfirmasi', [
@@ -235,7 +288,7 @@ class Transaksi_controller extends Controller
             } catch (Throwable $e) {
                 error_log('Tampilan konfirmasi checkout gagal: ' . $e->getMessage());
                 http_response_code(500);
-                exit('Error konfirmasi checkout: ' . $e->getMessage());
+                exit('Konfirmasi checkout belum dapat ditampilkan. Silakan coba kembali.');
             }
         }
 
@@ -256,7 +309,6 @@ class Transaksi_controller extends Controller
                     'Checkout belum berhasil. Periksa kembali keranjang Anda.'
                 );
             }
-
             $_SESSION['flash_penyewa_nav'] =
                 'Checkout berhasil. Transaksi diajukan dan menunggu persetujuan admin.';
             header('Location: ' . site_url('katalog'));
@@ -271,51 +323,6 @@ class Transaksi_controller extends Controller
         }
     }
 
-    private function wajibLoginPenyewa(): string
-    {
-        $userPlg = trim(
-            (string) ($_SESSION['penyewa_user_plg'] ?? '')
-        );
-        if ($userPlg === '') {
-            $_SESSION['flash_penyewa_nav'] =
-                'Silakan login terlebih dahulu untuk mengakses transaksi.';
-            header('Location: ' . site_url('auth/login-penyewa'));
-            exit;
-        }
-        return $userPlg;
-    }
-
-    private function wajibMetode(string $metodeDiizinkan): void
-    {
-        $metodeAktif = strtoupper(
-            (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')
-        );
-        if ($metodeAktif !== $metodeDiizinkan) {
-            http_response_code(405);
-            header('Allow: ' . $metodeDiizinkan);
-            exit('Method Not Allowed');
-        }
-    }
-
-    private function redirectTambahDenganPesan(
-        string $asal,
-        string $noPlat,
-        string $jenis,
-        string $pesan
-    ): never {
-        $_SESSION['flash_transaksi'] = [
-            'type' => $jenis,
-            'message' => $pesan
-        ];
-        if ($asal === 'detail' && $noPlat !== '') {
-            $uri = 'katalog/detail/' . rawurlencode($noPlat);
-        } else {
-            $uri = 'katalog';
-        }
-        header('Location: ' . site_url($uri));
-        exit;
-    }
-
     private function redirectDenganPesan(
         string $uri,
         string $jenis,
@@ -327,19 +334,5 @@ class Transaksi_controller extends Controller
         ];
         header('Location: ' . site_url($uri));
         exit;
-    }
-
-    private function pesanBisnisAman(string $pesan): string
-    {
-        $pesanDikenal = [
-            'Kendaraan tidak berstatus tersedia.',
-            'Kendaraan sudah ada dalam keranjang ini.',
-            'Kendaraan tidak ditemukan.',
-            'Nomor transaksi harian telah mencapai batas 99.',
-            'Kunci proses tidak diperoleh. Silakan coba lagi.'
-        ];
-        return in_array($pesan, $pesanDikenal, true)
-            ? $pesan
-            : 'Permintaan transaksi belum berhasil. Periksa data dan coba kembali.';
     }
 }

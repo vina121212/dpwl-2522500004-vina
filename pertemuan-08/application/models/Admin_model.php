@@ -1,7 +1,8 @@
 <?php
 // DIPERBARUI di P4
 class Admin_model
-{private mysqli $db;
+{
+    private mysqli $db;
 public function __construct()
 {
 global $db;
@@ -57,7 +58,8 @@ return $success;
 }
 // P4: BARU - mengubah status dan, bila diisi, password admin.
 // username tetap menjadi kunci record dan tidak diubah di form P4.
-public function update(string $username,
+public function update(
+    string $username,
 ?string $passwordHash,
 string $statusAkun
 ): bool {

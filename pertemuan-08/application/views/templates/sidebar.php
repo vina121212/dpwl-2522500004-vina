@@ -5,9 +5,9 @@
 <!-- Sidebar user panel (optional) -->
 <div class="user-panel">
 <div class="pull-left image">
-<img src="<?= $adminlte_url . 'dist/img/user2-160x160.jpg' ?>" class="img-circle" alt="User
+<img src="<?= $adminlte_url . 'dist/img/avatar.png' ?>" class="img-circle"
 
-Image">
+alt="User Image">
 </div>
 <div class="pull-left info">
 <p>
@@ -28,19 +28,20 @@ ENT_QUOTES,
 <div class="input-group">
 <input type="text" name="q" class="form-control" placeholder="Search...">
 <span class="input-group-btn">
+<button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="fa
 
-<button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="fa fa-
-search"></i>
-
+fa-search"></i>
 </button>
 </span>
 </div>
 </form>
 <!-- /.search form -->
+
 <!-- Sidebar Menu -->
 <ul class="sidebar-menu" data-widget="tree">
 <li class="header">MENU ADMIN</li>
-<li class="active">
+<?php $menuAktif = $menu_aktif ?? 'dashboard'; ?>
+<li class="<?= $menuAktif === 'dashboard' ? 'active' : '' ?>">
 <a href="<?= htmlspecialchars(site_url('admin'), ENT_QUOTES, 'UTF-8') ?>">
 <i class="fa fa-dashboard"></i> <span>Dashboard</span>
 </a>
@@ -50,16 +51,30 @@ search"></i>
 <i class="fa fa-users"></i> <span>Manajemen Admin</span>
 </a>
 </li>
+<!-- ditambahkan pada P5-->
 <li>
 <a href="<?= htmlspecialchars(site_url('admin/mobil'), ENT_QUOTES, 'UTF-8') ?>">
 <i class="fa fa-car"></i> <span>Manajemen Kendaraan</span>
 </a>
 </li>
-<li>
-<a href="<?= htmlspecialchars(site_url('admin/penyewa'), ENT_QUOTES, 'UTF-8') ?>">
-<i class="fa fa-user"></i> <span>Manajemen Penyewa</span>
+<!-- Transaksi Sewa Langsung (admin) -->
+<li class="<?= $menuAktif === 'sewa_langsung' ? 'active' : '' ?>">
+<a href="<?= htmlspecialchars(site_url('admin/sewa-langsung'), ENT_QUOTES, 'UTF-8') ?>">
+<i class="fa fa-exchange"></i> <span>Sewa Langsung</span>
 </a>
 </li>
+<!-- Master Verifikasi Pembayaran (admin) -->
+<li class="<?= $menuAktif === 'verifikasi' ? 'active' : '' ?>">
+<a href="<?= htmlspecialchars(site_url('admin/verifikasi'), ENT_QUOTES, 'UTF-8') ?>">
+<i class="fa fa-check-square-o"></i> <span>Verifikasi Pembayaran</span>
+</a>
+</li>
+<li>
+<a href="<?= htmlspecialchars(site_url('admin/pembayaran/pelunasan'), ENT_QUOTES, 'UTF-8') ?>">
+<i class="fa fa-credit-card"></i> <span>Pelunasan Transaksi</span>
+</a>
+</li>
+<!--/ ditambahkan pada P5-->
 </ul>
 <!-- /.sidebar-menu -->
 </section>
