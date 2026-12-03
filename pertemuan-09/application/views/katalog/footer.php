@@ -42,6 +42,7 @@
 </ul>
 </div>
 </div>
+
 <div class="row text-light mb-4">
 <div class="col-12 mb-3">
 <div class="w-100 my-3 border-top border-light"></div>
@@ -100,6 +101,7 @@ target="_blank">TemplateMo</a>
 </div>
 </footer>
 <!-- End Footer -->
+
 <!-- Start Script -->
 
 <script src="<?= htmlspecialchars(base_url('assets/zay/'), ENT_QUOTES, 'UTF-8') ?>/js/jquery-

@@ -84,8 +84,8 @@ $subtotal = $harga * $hari;
 <strong class="text-nowrap"><?= $e($formatRupiah($sisa)) ?></strong>
 </div>
 <p class="small text-muted mt-3 mb-0">Saat konfirmasi diajukan, sistem mencatat DP ini
-sebagai pembayaran transfer berstatus pending. Bukti pembayaran dan verifikasi dilakukan pada
-P9.</p>
+sebagai pembayaran transfer berstatus pending. Setelah itu Anda diarahkan untuk mengunggah bukti
+transfer DP, kemudian admin akan memverifikasinya.</p>
 </div>
 </div>
 </div>

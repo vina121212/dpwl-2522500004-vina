@@ -91,7 +91,7 @@ Login Penyewa
 <li class="nav-item">
 <a class="nav-link"
 href="<?= $e(site_url('pembayaran')) ?>">
-Pembayaran
+Transaksi Saya
 </a>
 </li>
 <li class="nav-item">
